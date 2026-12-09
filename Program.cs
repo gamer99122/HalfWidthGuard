@@ -82,10 +82,10 @@ internal static class Program
         UnhookWindowsHookEx(hook);
     }
 
-    // 只攔單純的 Shift+Space，保留 Ctrl／Alt／Win 組合鍵
-    private static bool ShouldBlock(Keys key, bool shift, bool ctrl, bool alt, bool win)
+    // 只攔單純的 Shift+Space（呼叫端已確認是 Space），保留 Ctrl／Alt／Win 組合鍵
+    private static bool ShouldBlock(bool shift, bool ctrl, bool alt, bool win)
     {
-        return key == Keys.Space && shift && !ctrl && !alt && !win;
+        return shift && !ctrl && !alt && !win;
     }
 
     private static nint OnKey(int code, nint wParam, nint lParam)
@@ -111,7 +111,7 @@ internal static class Program
         if (down)
         {
             // 已攔截的按鍵尚未放開時，連發的按下也一併攔截（即使 Shift 已先放開）
-            if (!swallowed && !(enabled && ShouldBlock(Keys.Space, shift, ctrl, alt, win)))
+            if (!swallowed && !(enabled && ShouldBlock(shift, ctrl, alt, win)))
             {
                 return false;
             }
@@ -138,12 +138,11 @@ internal static class Program
     [Conditional("DEBUG")]
     private static void SelfCheck()
     {
-        Debug.Assert(ShouldBlock(Keys.Space, true, false, false, false));
-        Debug.Assert(!ShouldBlock(Keys.Space, false, false, false, false));
-        Debug.Assert(!ShouldBlock(Keys.Space, true, true, false, false));
-        Debug.Assert(!ShouldBlock(Keys.Space, true, false, true, false));
-        Debug.Assert(!ShouldBlock(Keys.Space, true, false, false, true));
-        Debug.Assert(!ShouldBlock(Keys.A, true, false, false, false));
+        Debug.Assert(ShouldBlock(true, false, false, false));
+        Debug.Assert(!ShouldBlock(false, false, false, false));
+        Debug.Assert(!ShouldBlock(true, true, false, false));
+        Debug.Assert(!ShouldBlock(true, false, true, false));
+        Debug.Assert(!ShouldBlock(true, false, false, true));
 
         // Shift+Space 按下 → Shift 先放開 → 空白鍵連發 → 放開：全部攔截；之後正常空白鍵放行
         bool s = false;
