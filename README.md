@@ -39,3 +39,24 @@ dotnet build HalfWidthGuard.sln -c Release
 
 - 版本號寫在 `HalfWidthGuard.csproj` 的 `<Version>`，改版時修改這一處。
 - commit 碼只反映已提交的內容，所以發佈前請先 commit，才能用它確認常駐版本是否已更新。
+
+## 發佈 Release
+
+1. 修改 `HalfWidthGuard.csproj` 的 `<Version>`，commit 並 push。
+2. 雙擊 `publish.cmd` 重新發佈，在系統匣選單確認版本與 commit 碼正確。
+3. 在發佈用的那個 commit 打 tag 並推送：
+
+   ```
+   git tag -a v1.2.0 -m "v1.2.0"
+   git push origin v1.2.0
+   ```
+
+4. 建立 Release 並附上執行檔：
+
+   ```
+   gh release create v1.2.0 ..\HalfWidthGuard_App\HalfWidthGuard.exe --title v1.2.0 --notes "變更說明"
+   ```
+
+   也可以在 GitHub 的 Releases 頁面按 **Draft a new release**，選既有 tag，再把 `HalfWidthGuard.exe` 拖進去。
+
+tag 必須指向建置該執行檔的 commit，選單顯示的 commit 碼才會和 Release 對得上。
