@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>HalfWidthGuard</AssemblyName>
+    <Product>半形守護</Product>
+    <AssemblyTitle>半形守護</AssemblyTitle>
+    <Description>A lightweight Windows utility to prevent accidental full-width input mode switching in Microsoft Bopomofo.</Description>
+  </PropertyGroup>
+</Project>
