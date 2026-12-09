@@ -39,6 +39,21 @@ internal static class Program
             return;
         }
 
+        // Windows 在掛鉤處理逾時時會無聲移除它，所以定時重裝（先裝新的再卸舊的，中間不留空窗）
+        using var refresh = new System.Windows.Forms.Timer { Interval = 60_000 };
+        refresh.Tick += (_, _) =>
+        {
+            nint fresh = SetWindowsHookEx(WH_KEYBOARD_LL, Proc, GetModuleHandle(null), 0);
+            if (fresh == 0)
+            {
+                return;
+            }
+
+            UnhookWindowsHookEx(hook);
+            hook = fresh;
+        };
+        refresh.Start();
+
         using var menu = new ContextMenuStrip();
         var toggle = new ToolStripMenuItem("開啟防護") { Checked = true, CheckOnClick = true };
         menu.Items.Add(toggle);
