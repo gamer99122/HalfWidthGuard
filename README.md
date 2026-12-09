@@ -29,6 +29,6 @@ dotnet build HalfWidthGuard.sln -c Release
 
 日常使用的版本發佈到專案外的資料夾，開發建置時就不會被鎖檔。
 
-雙擊 `publish.cmd`：會自動關閉執行中的程式、發佈到 `..\HalfWidthGuard_App`，再重新啟動。
+雙擊 `publish.cmd`：會自動關閉執行中的程式、發佈到 `..\HalfWidthGuard_App`，再重新啟動。產出為單一 `HalfWidthGuard.exe`（win-x64，需安裝 .NET 10 桌面執行環境）。
 
 開機啟動：在 `shell:startup` 放一個指向 `HalfWidthGuard_App\HalfWidthGuard.exe` 的捷徑。
