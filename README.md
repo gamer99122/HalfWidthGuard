@@ -24,3 +24,13 @@ dotnet build HalfWidthGuard.sln -c Release
 ```
 
 執行檔位於 `bin/Release/net10.0-windows/HalfWidthGuard.exe`。
+
+## 發佈常駐版本
+
+日常使用的版本發佈到專案外的資料夾，開發建置時就不會被鎖檔。更新前請先從系統匣「結束」程式。
+
+```
+dotnet publish HalfWidthGuard.csproj -c Release -o ../HalfWidthGuard_App
+```
+
+開機啟動：在 `shell:startup` 放一個指向 `HalfWidthGuard_App\HalfWidthGuard.exe` 的捷徑。
