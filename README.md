@@ -7,7 +7,7 @@ A lightweight Windows utility to prevent accidental full-width input mode switch
 ## 功能
 
 - 攔截 `Shift + Space`（全形／半形切換快速鍵）。
-- 系統匣圖示按右鍵可暫停防護或結束程式。
+- 系統匣圖示按右鍵選單：開啟防護（取消勾選即暫停）、快捷鍵說明、結束。
 
 ## 限制
 

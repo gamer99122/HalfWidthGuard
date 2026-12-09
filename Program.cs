@@ -40,8 +40,14 @@ internal static class Program
         }
 
         using var menu = new ContextMenuStrip();
-        var toggle = new ToolStripMenuItem("啟用防護") { Checked = true, CheckOnClick = true };
+        var toggle = new ToolStripMenuItem("開啟防護") { Checked = true, CheckOnClick = true };
         menu.Items.Add(toggle);
+        menu.Items.Add("快捷鍵說明", null, (_, _) => MessageBox.Show(
+            "開啟防護時：\n" +
+            "・Shift + Space（全形／半形切換）會被攔截，所有程式都收不到。\n" +
+            "・搭配 Ctrl、Alt 或 Win 的組合鍵不受影響。\n\n" +
+            "需要使用 Shift + Space 時，請先取消勾選「開啟防護」。",
+            "快捷鍵說明", MessageBoxButtons.OK, MessageBoxIcon.Information));
         menu.Items.Add("結束", null, (_, _) => Application.Exit());
 
         using var tray = new NotifyIcon
