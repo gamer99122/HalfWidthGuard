@@ -79,26 +79,40 @@ internal static class Program
         if (code >= 0 && (Keys)Marshal.ReadInt32(lParam) == Keys.Space)
         {
             int message = (int)wParam;
-            // 已攔截的按鍵尚未放開時，連發的按下也一併攔截（即使 Shift 已先放開）
-            if (message is WM_KEYDOWN or WM_SYSKEYDOWN
-                && (_swallowedDown
-                    || _enabled
-                    && ShouldBlock(Keys.Space, IsDown(Keys.ShiftKey), IsDown(Keys.ControlKey), IsDown(Keys.Menu),
-                        IsDown(Keys.LWin) || IsDown(Keys.RWin))))
+            if (Decide(message is WM_KEYDOWN or WM_SYSKEYDOWN, _enabled, IsDown(Keys.ShiftKey),
+                    IsDown(Keys.ControlKey), IsDown(Keys.Menu), IsDown(Keys.LWin) || IsDown(Keys.RWin),
+                    ref _swallowedDown))
             {
-                _swallowedDown = true;
-                return 1;
-            }
-
-            // 按下已被攔截時，放開也一併攔截（即使 Shift 已先放開）
-            if (message is WM_KEYUP or WM_SYSKEYUP && _swallowedDown)
-            {
-                _swallowedDown = false;
                 return 1;
             }
         }
 
         return CallNextHookEx(0, code, wParam, lParam);
+    }
+
+    // Space 事件要不要攔截；swallowed 記錄這次按壓的按下是否已被攔截
+    private static bool Decide(bool down, bool enabled, bool shift, bool ctrl, bool alt, bool win, ref bool swallowed)
+    {
+        if (down)
+        {
+            // 已攔截的按鍵尚未放開時，連發的按下也一併攔截（即使 Shift 已先放開）
+            if (!swallowed && !(enabled && ShouldBlock(Keys.Space, shift, ctrl, alt, win)))
+            {
+                return false;
+            }
+
+            swallowed = true;
+            return true;
+        }
+
+        // 按下已被攔截時，放開也一併攔截（即使 Shift 已先放開）
+        if (!swallowed)
+        {
+            return false;
+        }
+
+        swallowed = false;
+        return true;
     }
 
     private static bool IsDown(Keys key)
@@ -115,6 +129,24 @@ internal static class Program
         Debug.Assert(!ShouldBlock(Keys.Space, true, false, true, false));
         Debug.Assert(!ShouldBlock(Keys.Space, true, false, false, true));
         Debug.Assert(!ShouldBlock(Keys.A, true, false, false, false));
+
+        // Shift+Space 按下 → Shift 先放開 → 空白鍵連發 → 放開：全部攔截；之後正常空白鍵放行
+        bool s = false;
+        Debug.Assert(Decide(true, true, true, false, false, false, ref s));
+        Debug.Assert(Decide(true, true, false, false, false, false, ref s));
+        Debug.Assert(Decide(false, true, false, false, false, false, ref s));
+        Debug.Assert(!Decide(true, true, false, false, false, false, ref s));
+        Debug.Assert(!Decide(false, true, false, false, false, false, ref s));
+
+        // 暫停防護：Shift+Space 與其放開都放行
+        s = false;
+        Debug.Assert(!Decide(true, false, true, false, false, false, ref s));
+        Debug.Assert(!Decide(false, false, true, false, false, false, ref s));
+
+        // 攔截中途暫停：放開仍要攔截，避免留下沒配對的按下
+        s = false;
+        Debug.Assert(Decide(true, true, true, false, false, false, ref s));
+        Debug.Assert(Decide(false, false, false, false, false, false, ref s));
     }
 
     [DllImport("user32.dll", SetLastError = true)]
