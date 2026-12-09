@@ -56,6 +56,16 @@ internal static class Program
 
         using var menu = new ContextMenuStrip();
         var toggle = new ToolStripMenuItem("開啟防護") { Checked = true, CheckOnClick = true };
+        // 版本格式為「1.1.0+完整 commit hash」，只顯示前 7 碼
+        string version = Application.ProductVersion;
+        int plus = version.IndexOf('+');
+        if (plus >= 0 && version.Length > plus + 8)
+        {
+            version = version[..(plus + 8)];
+        }
+
+        menu.Items.Add(new ToolStripMenuItem($"半形守護 v{version}") { Enabled = false });
+        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(toggle);
         menu.Items.Add("快捷鍵說明", null, (_, _) => MessageBox.Show(
             "開啟防護時：\n" +

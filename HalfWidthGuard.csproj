@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>HalfWidthGuard</AssemblyName>
+    <Version>1.1.0</Version>
     <Product>半形守護</Product>
     <AssemblyTitle>半形守護</AssemblyTitle>
     <Description>A lightweight Windows utility to prevent accidental full-width input mode switching in Microsoft Bopomofo.</Description>
