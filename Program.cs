@@ -79,10 +79,12 @@ internal static class Program
         if (code >= 0 && (Keys)Marshal.ReadInt32(lParam) == Keys.Space)
         {
             int message = (int)wParam;
+            // 已攔截的按鍵尚未放開時，連發的按下也一併攔截（即使 Shift 已先放開）
             if (message is WM_KEYDOWN or WM_SYSKEYDOWN
-                && _enabled
-                && ShouldBlock(Keys.Space, IsDown(Keys.ShiftKey), IsDown(Keys.ControlKey), IsDown(Keys.Menu),
-                    IsDown(Keys.LWin) || IsDown(Keys.RWin)))
+                && (_swallowedDown
+                    || _enabled
+                    && ShouldBlock(Keys.Space, IsDown(Keys.ShiftKey), IsDown(Keys.ControlKey), IsDown(Keys.Menu),
+                        IsDown(Keys.LWin) || IsDown(Keys.RWin))))
             {
                 _swallowedDown = true;
                 return 1;
