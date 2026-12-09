@@ -32,3 +32,10 @@ dotnet build HalfWidthGuard.sln -c Release
 雙擊 `publish.cmd`：會自動關閉執行中的程式、發佈到 `..\HalfWidthGuard_App`，再重新啟動。產出為單一 `HalfWidthGuard.exe`（win-x64，需安裝 .NET 10 桌面執行環境）。
 
 開機啟動：在 `shell:startup` 放一個指向 `HalfWidthGuard_App\HalfWidthGuard.exe` 的捷徑。
+
+## 版本
+
+系統匣圖示按右鍵，選單最上方會顯示目前版本，例如 `半形守護 v1.1.0+7168dec`：`1.1.0` 是版本號，`+` 後面是建置當下的 commit 前 7 碼。
+
+- 版本號寫在 `HalfWidthGuard.csproj` 的 `<Version>`，改版時修改這一處。
+- commit 碼只反映已提交的內容，所以發佈前請先 commit，才能用它確認常駐版本是否已更新。
