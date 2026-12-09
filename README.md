@@ -27,10 +27,8 @@ dotnet build HalfWidthGuard.sln -c Release
 
 ## 發佈常駐版本
 
-日常使用的版本發佈到專案外的資料夾，開發建置時就不會被鎖檔。更新前請先從系統匣「結束」程式。
+日常使用的版本發佈到專案外的資料夾，開發建置時就不會被鎖檔。
 
-```
-dotnet publish HalfWidthGuard.csproj -c Release -o ../HalfWidthGuard_App
-```
+雙擊 `publish.cmd`：會自動關閉執行中的程式、發佈到 `..\HalfWidthGuard_App`，再重新啟動。
 
 開機啟動：在 `shell:startup` 放一個指向 `HalfWidthGuard_App\HalfWidthGuard.exe` 的捷徑。
