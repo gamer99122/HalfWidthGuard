@@ -10,6 +10,11 @@ internal static class Program
     private const int WM_KEYUP = 0x101;
     private const int WM_SYSKEYDOWN = 0x104;
     private const int WM_SYSKEYUP = 0x105;
+    private const uint WM_IME_CONTROL = 0x283;
+    private const int IMC_GETCONVERSIONMODE = 1;
+    private const int IMC_SETCONVERSIONMODE = 2;
+    private const int IME_CMODE_FULLSHAPE = 8;
+    private const uint SMTO_ABORTIFHUNG = 2;
 
     private delegate nint HookProc(int code, nint wParam, nint lParam);
 
@@ -53,6 +58,17 @@ internal static class Program
             hook = fresh;
         };
         refresh.Start();
+
+        // 不論全形是怎麼來的（點 IME 圖示、系統管理員視窗等），都定時把前景視窗的輸入法切回半形
+        using var restore = new System.Windows.Forms.Timer { Interval = 500 };
+        restore.Tick += (_, _) =>
+        {
+            if (_enabled)
+            {
+                ForceHalfWidth();
+            }
+        };
+        restore.Start();
 
         using var menu = new ContextMenuStrip();
         var toggle = new ToolStripMenuItem("開啟防護") { Checked = true, CheckOnClick = true };
@@ -140,6 +156,25 @@ internal static class Program
         return true;
     }
 
+    private static void ForceHalfWidth()
+    {
+        nint ime = ImmGetDefaultIMEWnd(GetForegroundWindow());
+        if (ime == 0)
+        {
+            return;
+        }
+
+        // 逾時（100ms）或對方無回應就放棄，避免卡住 UI 執行緒
+        if (SendMessageTimeout(ime, WM_IME_CONTROL, IMC_GETCONVERSIONMODE, 0, SMTO_ABORTIFHUNG, 100, out nint mode) == 0
+            || ((int)mode & IME_CMODE_FULLSHAPE) == 0)
+        {
+            return;
+        }
+
+        SendMessageTimeout(ime, WM_IME_CONTROL, IMC_SETCONVERSIONMODE, (int)mode & ~IME_CMODE_FULLSHAPE,
+            SMTO_ABORTIFHUNG, 100, out _);
+    }
+
     private static bool IsDown(Keys key)
     {
         return GetAsyncKeyState((int)key) < 0;
@@ -184,6 +219,16 @@ internal static class Program
 
     [DllImport("user32.dll")]
     private static extern short GetAsyncKeyState(int vKey);
+
+    [DllImport("user32.dll")]
+    private static extern nint GetForegroundWindow();
+
+    [DllImport("imm32.dll")]
+    private static extern nint ImmGetDefaultIMEWnd(nint window);
+
+    [DllImport("user32.dll")]
+    private static extern nint SendMessageTimeout(nint window, uint msg, nint wParam, nint lParam, uint flags,
+        uint timeout, out nint result);
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     private static extern nint GetModuleHandle(string? moduleName);
