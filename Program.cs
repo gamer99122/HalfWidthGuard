@@ -13,7 +13,9 @@ internal static class Program
     private const uint WM_IME_CONTROL = 0x283;
     private const int IMC_GETCONVERSIONMODE = 1;
     private const int IMC_SETCONVERSIONMODE = 2;
+    private const int IME_CMODE_NATIVE = 1;
     private const int IME_CMODE_FULLSHAPE = 8;
+    private const int LANG_JAPANESE = 0x11;
     private const uint SMTO_ABORTIFHUNG = 2;
 
     private delegate nint HookProc(int code, nint wParam, nint lParam);
@@ -158,21 +160,39 @@ internal static class Program
 
     private static void ForceHalfWidth()
     {
-        nint ime = ImmGetDefaultIMEWnd(GetForegroundWindow());
+        nint foreground = GetForegroundWindow();
+        nint ime = ImmGetDefaultIMEWnd(foreground);
         if (ime == 0)
         {
             return;
         }
 
         // 逾時（100ms）或對方無回應就放棄，避免卡住 UI 執行緒
-        if (SendMessageTimeout(ime, WM_IME_CONTROL, IMC_GETCONVERSIONMODE, 0, SMTO_ABORTIFHUNG, 100, out nint mode) == 0
-            || ((int)mode & IME_CMODE_FULLSHAPE) == 0)
+        if (SendMessageTimeout(ime, WM_IME_CONTROL, IMC_GETCONVERSIONMODE, 0, SMTO_ABORTIFHUNG, 100, out nint mode) == 0)
+        {
+            return;
+        }
+
+        uint thread = GetWindowThreadProcessId(foreground, out _);
+        if (!ShouldForce((int)GetKeyboardLayout(thread) & 0xFFFF, (int)mode))
         {
             return;
         }
 
         SendMessageTimeout(ime, WM_IME_CONTROL, IMC_SETCONVERSIONMODE, (int)mode & ~IME_CMODE_FULLSHAPE,
             SMTO_ABORTIFHUNG, 100, out _);
+    }
+
+    // 日文的ひらがな／カタカナ本身就是「Native + 全形」，清掉全形會讓它切不過去；只處理全角英数與其他語言的全形
+    private static bool ShouldForce(int langId, int mode)
+    {
+        if ((mode & IME_CMODE_FULLSHAPE) == 0)
+        {
+            return false;
+        }
+
+        bool japanese = (langId & 0x3FF) == LANG_JAPANESE;
+        return !(japanese && (mode & IME_CMODE_NATIVE) != 0);
     }
 
     private static bool IsDown(Keys key)
@@ -206,6 +226,12 @@ internal static class Program
         s = false;
         Debug.Assert(Decide(true, true, true, false, false, false, ref s));
         Debug.Assert(Decide(false, false, false, false, false, false, ref s));
+
+        // 日文（0x0411）ひらがな = Native+全形：放行；全角英数：切回；中文（0x0404）全形：切回；已是半形：不動
+        Debug.Assert(!ShouldForce(0x0411, IME_CMODE_NATIVE | IME_CMODE_FULLSHAPE));
+        Debug.Assert(ShouldForce(0x0411, IME_CMODE_FULLSHAPE));
+        Debug.Assert(ShouldForce(0x0404, IME_CMODE_NATIVE | IME_CMODE_FULLSHAPE));
+        Debug.Assert(!ShouldForce(0x0404, IME_CMODE_NATIVE));
     }
 
     [DllImport("user32.dll", SetLastError = true)]
@@ -222,6 +248,12 @@ internal static class Program
 
     [DllImport("user32.dll")]
     private static extern nint GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(nint window, out uint processId);
+
+    [DllImport("user32.dll")]
+    private static extern nint GetKeyboardLayout(uint threadId);
 
     [DllImport("imm32.dll")]
     private static extern nint ImmGetDefaultIMEWnd(nint window);
